@@ -109,7 +109,7 @@ router.post('/login', async (req, res) => {
           }
         });
 
-        if (txInCurrentMonth === 0) {
+        if (txInCurrentMonth < 4) {
           const allDemoTxs = await prisma.transaction.findMany({
             where: { userId: user.id },
             orderBy: { date: 'desc' }
