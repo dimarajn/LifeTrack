@@ -97,6 +97,40 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
+    // If logging into the Demo account, ensure its sample transactions are in the current month so "Ten miesiąc" is never empty
+    if (user.email === 'demo@lifetrack.app') {
+      try {
+        const now = new Date();
+        const startOfMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 0, 0));
+        const txInCurrentMonth = await prisma.transaction.count({
+          where: {
+            userId: user.id,
+            date: { gte: startOfMonth }
+          }
+        });
+
+        if (txInCurrentMonth === 0) {
+          const allDemoTxs = await prisma.transaction.findMany({
+            where: { userId: user.id },
+            orderBy: { date: 'desc' }
+          });
+
+          if (allDemoTxs.length > 0) {
+            for (let i = 0; i < allDemoTxs.length; i++) {
+              const daysAgo = Math.min(i * 2, Math.max(0, now.getUTCDate() - 1));
+              const newDate = new Date(now.getTime() - daysAgo * 24 * 60 * 60 * 1000);
+              await prisma.transaction.update({
+                where: { id: allDemoTxs[i].id },
+                data: { date: newDate }
+              });
+            }
+          }
+        }
+      } catch (demoErr) {
+        console.warn('Demo account date refresh warning:', demoErr.message);
+      }
+    }
+
     // Generate JWT
     const token = jwt.sign(
       { id: user.id, email: user.email },
