@@ -11,12 +11,19 @@ export default function PeriodFilter({
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const formatLocalYMD = (d) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+
+  const todayStr = formatLocalYMD(new Date());
   const [specificDay, setSpecificDay] = useState(todayStr);
   const [rangeFrom, setRangeFrom] = useState(() => {
     const d = new Date();
     d.setDate(1);
-    return d.toISOString().split('T')[0];
+    return formatLocalYMD(d);
   });
   const [rangeTo, setRangeTo] = useState(todayStr);
 

@@ -12,14 +12,19 @@ function buildDateFilter(from, to) {
   const dateFilter = {};
   if (from) {
     const fromDate = new Date(from);
-    if (!isNaN(fromDate)) dateFilter.gte = fromDate;
+    if (!isNaN(fromDate)) {
+      if (from.length === 10) {
+        fromDate.setUTCHours(0, 0, 0, 0);
+      }
+      dateFilter.gte = fromDate;
+    }
   }
   if (to) {
     const toDate = new Date(to);
     if (!isNaN(toDate)) {
       // If only date string was passed without time, include full end of day
       if (to.length === 10) {
-        toDate.setHours(23, 59, 59, 999);
+        toDate.setUTCHours(23, 59, 59, 999);
       }
       dateFilter.lte = toDate;
     }
@@ -27,36 +32,62 @@ function buildDateFilter(from, to) {
   return Object.keys(dateFilter).length > 0 ? dateFilter : undefined;
 }
 
+// Per-user lock to prevent concurrent Promise.all requests from duplicating backfilled goal transactions
+const activeGoalSyncs = new Map();
+
 // Helper to ensure pre-existing goals with currentAmount > 0 are reflected as Savings transactions
 async function ensureGoalsSyncedWithTransactions(userId) {
-  try {
-    const goals = await prisma.goal.findMany({ where: { userId } });
-    if (goals.length === 0) return;
+  if (activeGoalSyncs.has(userId)) {
+    return activeGoalSyncs.get(userId);
+  }
 
-    const savingsTxs = await prisma.transaction.findMany({
-      where: { userId, category: 'Savings' }
-    });
+  const syncPromise = (async () => {
+    try {
+      const goals = await prisma.goal.findMany({ where: { userId } });
+      if (goals.length === 0) return;
 
-    for (const g of goals) {
-      if (g.currentAmount > 0) {
-        const hasTx = savingsTxs.some(tx => (tx.comment || '').trim() === g.title.trim());
-        if (!hasTx) {
-          await prisma.transaction.create({
-            data: {
-              userId,
-              type: 'expense',
-              amount: g.currentAmount,
-              category: 'Savings',
-              comment: g.title.trim(),
-              date: g.createdAt || new Date()
+      const savingsTxs = await prisma.transaction.findMany({
+        where: { userId, category: 'Savings' },
+        orderBy: { id: 'asc' }
+      });
+
+      for (const g of goals) {
+        if (g.currentAmount > 0) {
+          const matching = savingsTxs.filter(tx => (tx.comment || '').trim() === g.title.trim());
+          if (matching.length === 0) {
+            await prisma.transaction.create({
+              data: {
+                userId,
+                type: 'expense',
+                amount: g.currentAmount,
+                category: 'Savings',
+                comment: g.title.trim(),
+                date: g.createdAt || new Date()
+              }
+            });
+          } else if (matching.length > 1) {
+            // Remove any accidental race duplicates that have identical date and amount as the first backfill
+            const first = matching[0];
+            const firstTime = new Date(first.date).getTime();
+            const dupIds = matching
+              .slice(1)
+              .filter(tx => tx.amount === first.amount && new Date(tx.date).getTime() === firstTime)
+              .map(tx => tx.id);
+            if (dupIds.length > 0) {
+              await prisma.transaction.deleteMany({ where: { id: { in: dupIds } } });
             }
-          });
+          }
         }
       }
+    } catch (e) {
+      console.error('Goal sync helper warning:', e.message);
+    } finally {
+      activeGoalSyncs.delete(userId);
     }
-  } catch (e) {
-    console.error('Goal sync helper warning:', e.message);
-  }
+  })();
+
+  activeGoalSyncs.set(userId, syncPromise);
+  return syncPromise;
 }
 
 // GET /api/transactions - Get transactions for current user with filtering
@@ -195,6 +226,25 @@ router.post('/', async (req, res) => {
         date: date ? new Date(date) : new Date()
       }
     });
+
+    // If user manually created a Savings transaction, sync with matching Goal (or single active Goal)
+    if (category.trim() === 'Savings') {
+      const userGoals = await prisma.goal.findMany({ where: { userId: req.user.id } });
+      let targetGoal = null;
+      if (comment && comment.trim()) {
+        targetGoal = userGoals.find(g => g.title.trim().toLowerCase() === comment.trim().toLowerCase());
+      }
+      if (!targetGoal && userGoals.length === 1) {
+        targetGoal = userGoals[0];
+      }
+      if (targetGoal) {
+        const delta = type.toLowerCase() === 'expense' ? numAmount : -numAmount;
+        await prisma.goal.update({
+          where: { id: targetGoal.id },
+          data: { currentAmount: Math.max(0, targetGoal.currentAmount + delta) }
+        });
+      }
+    }
 
     res.status(201).json({
       message: 'Transaction recorded successfully!',

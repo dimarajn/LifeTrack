@@ -14,9 +14,16 @@ import TransactionList from './components/Dashboard/TransactionList';
 import CategoryModal from './components/Categories/CategoryModal';
 import EditTransactionModal from './components/Dashboard/EditTransactionModal';
 
+function formatLocalYMD(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 function calculateDateRange(period, customDates) {
   const now = new Date();
-  const todayStr = now.toISOString().split('T')[0];
+  const todayStr = formatLocalYMD(now);
 
   if (period === 'day') {
     const day = customDates?.from || todayStr;
@@ -30,8 +37,8 @@ function calculateDateRange(period, customDates) {
     const sunday = new Date(monday);
     sunday.setDate(monday.getDate() + 6);
     return {
-      from: monday.toISOString().split('T')[0],
-      to: sunday.toISOString().split('T')[0]
+      from: formatLocalYMD(monday),
+      to: formatLocalYMD(sunday)
     };
   }
 
@@ -39,8 +46,8 @@ function calculateDateRange(period, customDates) {
     const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
     const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
     return {
-      from: firstDay.toISOString().split('T')[0],
-      to: lastDay.toISOString().split('T')[0]
+      from: formatLocalYMD(firstDay),
+      to: formatLocalYMD(lastDay)
     };
   }
 

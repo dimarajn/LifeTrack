@@ -6,42 +6,13 @@ const router = express.Router();
 
 router.use(authenticateToken);
 
-// GET /api/goals - Get all savings goals for current user (and backfill missing Savings tx for pre-existing goals)
+// GET /api/goals - Get all savings goals for current user
 router.get('/', async (req, res) => {
   try {
     const goals = await prisma.goal.findMany({
       where: { userId: req.user.id },
       orderBy: { createdAt: 'desc' }
     });
-
-    // Ensure pre-existing goals with currentAmount > 0 have a corresponding Savings transaction
-    if (goals.length > 0) {
-      const savingsTxs = await prisma.transaction.findMany({
-        where: {
-          userId: req.user.id,
-          category: 'Savings'
-        }
-      });
-
-      for (const g of goals) {
-        if (g.currentAmount > 0) {
-          const hasTx = savingsTxs.some(tx => (tx.comment || '').trim() === g.title.trim());
-          if (!hasTx) {
-            await prisma.transaction.create({
-              data: {
-                userId: req.user.id,
-                type: 'expense',
-                amount: g.currentAmount,
-                category: 'Savings',
-                comment: g.title.trim(),
-                date: g.createdAt || new Date()
-              }
-            });
-          }
-        }
-      }
-    }
-
     res.json(goals);
   } catch (error) {
     console.error('Fetch goals error:', error);
