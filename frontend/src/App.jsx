@@ -193,21 +193,55 @@ function MainApp() {
   };
 
   const handleAddGoal = async (newGoal) => {
+    const initialAmt = Number(newGoal.currentAmount) || 0;
+    if (initialAmt > 0) {
+      setStats(prev => {
+        if (!prev) return prev;
+        const nextExpense = Math.round(((prev.totalExpense || 0) + initialAmt) * 100) / 100;
+        const nextBalance = Math.round(((prev.totalIncome || 0) - nextExpense) * 100) / 100;
+        return {
+          ...prev,
+          totalExpense: nextExpense,
+          balance: nextBalance,
+          categoryBreakdown: {
+            ...(prev.categoryBreakdown || {}),
+            Savings: Math.round((((prev.categoryBreakdown || {}).Savings || 0) + initialAmt) * 100) / 100
+          }
+        };
+      });
+    }
     await api.createGoal(newGoal);
-    const updatedGoals = await api.getGoals();
-    setGoals(updatedGoals);
+    await loadDashboardData(activeRange);
   };
 
   const handleDepositGoal = async (id, amount) => {
+    const numAmt = Number(amount) || 0;
+    if (numAmt !== 0) {
+      setGoals(prev =>
+        prev.map(g => g.id === id ? { ...g, currentAmount: Math.max(0, g.currentAmount + numAmt) } : g)
+      );
+      setStats(prev => {
+        if (!prev) return prev;
+        const nextExpense = Math.max(0, Math.round(((prev.totalExpense || 0) + numAmt) * 100) / 100);
+        const nextBalance = Math.round(((prev.totalIncome || 0) - nextExpense) * 100) / 100;
+        return {
+          ...prev,
+          totalExpense: nextExpense,
+          balance: nextBalance,
+          categoryBreakdown: {
+            ...(prev.categoryBreakdown || {}),
+            Savings: Math.max(0, Math.round((((prev.categoryBreakdown || {}).Savings || 0) + numAmt) * 100) / 100)
+          }
+        };
+      });
+    }
     await api.depositGoal(id, amount);
-    const updatedGoals = await api.getGoals();
-    setGoals(updatedGoals);
+    await loadDashboardData(activeRange);
   };
 
   const handleDeleteGoal = async (id) => {
     await api.deleteGoal(id);
-    const updatedGoals = await api.getGoals();
-    setGoals(updatedGoals);
+    await loadDashboardData(activeRange);
   };
 
   if (authLoading) {

@@ -27,9 +27,42 @@ function buildDateFilter(from, to) {
   return Object.keys(dateFilter).length > 0 ? dateFilter : undefined;
 }
 
+// Helper to ensure pre-existing goals with currentAmount > 0 are reflected as Savings transactions
+async function ensureGoalsSyncedWithTransactions(userId) {
+  try {
+    const goals = await prisma.goal.findMany({ where: { userId } });
+    if (goals.length === 0) return;
+
+    const savingsTxs = await prisma.transaction.findMany({
+      where: { userId, category: 'Savings' }
+    });
+
+    for (const g of goals) {
+      if (g.currentAmount > 0) {
+        const hasTx = savingsTxs.some(tx => (tx.comment || '').trim() === g.title.trim());
+        if (!hasTx) {
+          await prisma.transaction.create({
+            data: {
+              userId,
+              type: 'expense',
+              amount: g.currentAmount,
+              category: 'Savings',
+              comment: g.title.trim(),
+              date: g.createdAt || new Date()
+            }
+          });
+        }
+      }
+    }
+  } catch (e) {
+    console.error('Goal sync helper warning:', e.message);
+  }
+}
+
 // GET /api/transactions - Get transactions for current user with filtering
 router.get('/', async (req, res) => {
   try {
+    await ensureGoalsSyncedWithTransactions(req.user.id);
     const { type, limit, from, to } = req.query;
 
     const where = { userId: req.user.id };
@@ -58,6 +91,7 @@ router.get('/', async (req, res) => {
 // GET /api/transactions/stats - Calculate stats & breakdown for current user with optional date filtering
 router.get('/stats', async (req, res) => {
   try {
+    await ensureGoalsSyncedWithTransactions(req.user.id);
     const { from, to } = req.query;
 
     const where = { userId: req.user.id };
@@ -186,7 +220,21 @@ router.delete('/:id', async (req, res) => {
       return res.status(404).json({ error: 'Transaction not found or unauthorized' });
     }
 
-   await prisma.transaction.delete({
+    // If this was a Savings transaction linked to a Goal, update the Goal's currentAmount
+    if (transaction.category === 'Savings' && transaction.comment) {
+      const matchingGoal = await prisma.goal.findFirst({
+        where: { userId: req.user.id, title: transaction.comment.trim() }
+      });
+      if (matchingGoal) {
+        const delta = transaction.type === 'expense' ? -transaction.amount : transaction.amount;
+        await prisma.goal.update({
+          where: { id: matchingGoal.id },
+          data: { currentAmount: Math.max(0, matchingGoal.currentAmount + delta) }
+        });
+      }
+    }
+
+    await prisma.transaction.delete({
       where: { id }
     });
 
@@ -252,6 +300,21 @@ router.put('/:id', async (req, res) => {
       where: { id },
       data: updateData
     });
+
+    // If this transaction is a Savings transaction linked to a Goal, adjust Goal currentAmount
+    if (existing.category === 'Savings' && existing.comment && updateData.amount !== undefined) {
+      const matchingGoal = await prisma.goal.findFirst({
+        where: { userId: req.user.id, title: existing.comment.trim() }
+      });
+      if (matchingGoal) {
+        const diff = updateData.amount - existing.amount;
+        const delta = (updateData.type || existing.type) === 'expense' ? diff : -diff;
+        await prisma.goal.update({
+          where: { id: matchingGoal.id },
+          data: { currentAmount: Math.max(0, matchingGoal.currentAmount + delta) }
+        });
+      }
+    }
 
     res.json({
       message: 'Transaction updated successfully',

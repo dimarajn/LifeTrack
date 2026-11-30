@@ -71,7 +71,13 @@ export default function SummaryCards({ stats }) {
         {budget && budget > 0 && (
           <div className={styles.budgetFooter}>
             <div className={styles.budgetMeta}>
-              <span>Limit: {budget.toFixed(0)} {currency}</span>
+              <span>
+                Limit: {budget.toFixed(0)} {currency}
+                {' · '}
+                {totalExpense <= budget
+                  ? `${t('budget_remaining')}: ${Math.max(0, budget - totalExpense).toFixed(0)} ${currency}`
+                  : `${t('budget_exceeded')} ${(totalExpense - budget).toFixed(0)} ${currency}`}
+              </span>
               <span className={rawPct >= 100 ? styles.pctDanger : rawPct >= 80 ? styles.pctWarning : styles.pctSafe}>
                 {rawPct}%
               </span>

@@ -102,7 +102,7 @@ export default function EditTransactionModal({ transaction, isOpen, onClose, cat
 
           {/* Category */}
           <div className={styles.formGroup}>
-            <label className={styles.label}>{t('cat_modal_title').replace('🏷️ ', '').replace('Zarządzanie ', '').replace('Manage ', '')}</label>
+            <label className={styles.label}>{t('category_label')}</label>
             <select
               className={styles.select}
               value={category}
@@ -120,7 +120,7 @@ export default function EditTransactionModal({ transaction, isOpen, onClose, cat
 
           {/* Comment */}
           <div className={styles.formGroup}>
-            <label className={styles.label}>{t('comment_placeholder').split('(')[0].trim()}</label>
+            <label className={styles.label}>{t('comment_label')}</label>
             <input
               className={styles.input}
               type="text"
@@ -132,7 +132,7 @@ export default function EditTransactionModal({ transaction, isOpen, onClose, cat
 
           {/* Date */}
           <div className={styles.formGroup}>
-            <label className={styles.label}>{t('select_day')}</label>
+            <label className={styles.label}>{t('date_label')}</label>
             <input
               className={styles.input}
               type="date"
