@@ -11,6 +11,10 @@ const swaggerSpec = {
   },
   servers: [
     {
+      url: 'https://lifetrack-snowy.vercel.app',
+      description: 'Serwer produkcyjny w chmurze (Vercel Cloud)'
+    },
+    {
       url: 'http://localhost:5000',
       description: 'Lokalny serwer deweloperski (Local Development)'
     }
