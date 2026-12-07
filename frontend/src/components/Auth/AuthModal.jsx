@@ -56,7 +56,12 @@ export default function AuthModal() {
 
   return (
     <div className={styles.authContainer}>
-      <h2 className={styles.title}>{t('auth_title')}</h2>
+      <div className={styles.logoWrap}>
+        <img src="/logo.png" alt="LifeTrack" className={styles.authLogo} />
+      </div>
+      <h2 className={styles.title}>
+        Life<span className={styles.titleAccent}>Track</span>
+      </h2>
       <p className={styles.subtitle}>{t('auth_subtitle')}</p>
 
       <div className={styles.tabButtons}>

@@ -122,19 +122,27 @@ export default function Navbar({
   const currentCurr = user?.currency || 'PLN';
 
   return (
-    <header className={styles.header}>
-      <div className={styles.brand}>
-        <div className={styles.logoMark}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-          </svg>
-        </div>
-        <span className={styles.title}>LifeTrack</span>
+    <header className={`${styles.header} ${user ? styles.headerLoggedIn : ''}`}>
+      <div className={`${styles.brand} ${user ? styles.brandMobileOnly : ''}`}>
+        <img src="/logo.png" alt="LifeTrack" className={styles.logoImg} />
+        <span className={styles.title}>
+          Life<span className={styles.titleAccent}>Track</span>
+        </span>
         <span
           className={`${styles.statusDot} ${isOnline ? styles.statusOnline : styles.statusOffline}`}
           title={serverMessage || t('server_online')}
         />
       </div>
+
+      {user && (
+        <div className={styles.desktopGreeting}>
+          <span
+            className={`${styles.statusDot} ${isOnline ? styles.statusOnline : styles.statusOffline}`}
+            title={serverMessage || t('server_online')}
+          />
+          <span className={styles.greetingLabel}>{t('dashboard_overview')}</span>
+        </div>
+      )}
 
       <div className={styles.actions}>
         {!user ? (

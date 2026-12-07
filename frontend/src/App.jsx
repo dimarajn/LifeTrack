@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { api } from './api/client';
 import Navbar from './components/Navbar/Navbar';
+import Sidebar from './components/Navbar/Sidebar';
 import AuthModal from './components/Auth/AuthModal';
 import PeriodFilter from './components/Dashboard/PeriodFilter';
 import SummaryCards from './components/Dashboard/SummaryCards';
@@ -77,6 +78,19 @@ function MainApp() {
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState(null);
+  const [activeSection, setActiveSection] = useState('overview');
+
+  const handleNavigateSection = (sectionId) => {
+    setActiveSection(sectionId);
+    if (sectionId === 'overview') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const el = document.getElementById(`section-${sectionId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   useEffect(() => {
     api.getStatus()
@@ -255,20 +269,42 @@ function MainApp() {
     return <div className={styles.loadingSpinner}>{t('loading_app')}</div>;
   }
 
+  if (!isAuthenticated) {
+    return (
+      <div className={styles.authShell}>
+        <Navbar
+          serverMessage={serverMessage}
+          onOpenCategories={() => setIsCategoryModalOpen(true)}
+          onExportCsv={handleExportCsv}
+          isExporting={isExporting}
+          onInstantConvert={handleInstantCurrencyConvert}
+        />
+        <AuthModal />
+      </div>
+    );
+  }
+
   return (
-    <div className={styles.container}>
-      <Navbar
-        serverMessage={serverMessage}
+    <div className={styles.appShell}>
+      <Sidebar
+        activeSection={activeSection}
+        onNavigate={handleNavigateSection}
+        onOpenNewTransaction={() => setIsNewTxModalOpen(true)}
         onOpenCategories={() => setIsCategoryModalOpen(true)}
         onExportCsv={handleExportCsv}
         isExporting={isExporting}
-        onInstantConvert={handleInstantCurrencyConvert}
       />
 
-      {!isAuthenticated ? (
-        <AuthModal />
-      ) : (
-        <>
+      <main className={styles.mainContent}>
+        <Navbar
+          serverMessage={serverMessage}
+          onOpenCategories={() => setIsCategoryModalOpen(true)}
+          onExportCsv={handleExportCsv}
+          isExporting={isExporting}
+          onInstantConvert={handleInstantCurrencyConvert}
+        />
+
+        <div id="section-overview" className={styles.sectionAnchor}>
           <PeriodFilter
             selectedPeriod={selectedPeriod}
             onSelectPeriod={handlePeriodChange}
@@ -276,20 +312,26 @@ function MainApp() {
           />
 
           <SummaryCards stats={stats} />
+        </div>
 
+        <div id="section-goals" className={styles.sectionAnchor}>
           <GoalsSection
             goals={goals}
             onAddGoal={handleAddGoal}
             onDepositGoal={handleDepositGoal}
             onDeleteGoal={handleDeleteGoal}
           />
+        </div>
 
-          <div className={styles.dashboardGrid}>
+        <div className={styles.dashboardGrid}>
+          <div id="section-analytics" className={styles.analyticsCol}>
             <ExpensesChart
               categoryBreakdown={stats?.categoryBreakdown}
               categories={categories}
               stats={stats}
             />
+          </div>
+          <div id="section-operations" className={styles.operationsCol}>
             <TransactionList
               transactions={transactions}
               categories={categories}
@@ -297,32 +339,32 @@ function MainApp() {
               onEditTransaction={handleEditTransaction}
             />
           </div>
+        </div>
 
-          <TransactionForm
-            isOpen={isNewTxModalOpen}
-            onClose={() => setIsNewTxModalOpen(false)}
-            categories={categories}
-            onAddTransaction={handleAddTransaction}
-            onOpenCategories={() => setIsCategoryModalOpen(true)}
-          />
+        <TransactionForm
+          isOpen={isNewTxModalOpen}
+          onClose={() => setIsNewTxModalOpen(false)}
+          categories={categories}
+          onAddTransaction={handleAddTransaction}
+          onOpenCategories={() => setIsCategoryModalOpen(true)}
+        />
 
-          <CategoryModal
-            isOpen={isCategoryModalOpen}
-            onClose={() => setIsCategoryModalOpen(false)}
-            categories={categories}
-            onAddCategory={handleAddCategory}
-            onDeleteCategory={handleDeleteCategory}
-          />
+        <CategoryModal
+          isOpen={isCategoryModalOpen}
+          onClose={() => setIsCategoryModalOpen(false)}
+          categories={categories}
+          onAddCategory={handleAddCategory}
+          onDeleteCategory={handleDeleteCategory}
+        />
 
-          <EditTransactionModal
-            transaction={editingTransaction}
-            isOpen={!!editingTransaction}
-            onClose={() => setEditingTransaction(null)}
-            categories={categories}
-            onSave={handleSaveEdit}
-          />
-        </>
-      )}
+        <EditTransactionModal
+          transaction={editingTransaction}
+          isOpen={!!editingTransaction}
+          onClose={() => setEditingTransaction(null)}
+          categories={categories}
+          onSave={handleSaveEdit}
+        />
+      </main>
     </div>
   );
 }

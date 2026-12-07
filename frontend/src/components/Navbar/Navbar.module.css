@@ -4,11 +4,13 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 24px;
-  background-color: #17181f;
-  border: 1px solid #262837;
-  border-radius: 14px;
-  margin-bottom: 28px;
+  padding: 13px 20px;
+  background: rgba(16, 19, 30, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-top-color: rgba(148, 163, 184, 0.22);
+  border-radius: 16px;
+  margin-bottom: 24px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
 }
 
 .brand {
@@ -17,23 +19,55 @@
   gap: 10px;
 }
 
-.logoMark {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-  color: #ffffff;
+.brandMobileOnly {
+  display: none;
+}
+
+.desktopGreeting {
   display: flex;
   align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+  gap: 10px;
+}
+
+.greetingLabel {
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: -0.3px;
+}
+
+@media (max-width: 920px) {
+  .brandMobileOnly {
+    display: flex;
+  }
+
+  .desktopGreeting {
+    display: none;
+  }
+}
+
+.logoImg {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.32);
 }
 
 .title {
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 800;
   color: #f8fafc;
-  letter-spacing: -0.4px;
+  letter-spacing: -0.5px;
+}
+
+.titleAccent {
+  background: linear-gradient(135deg, #818cf8 0%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .statusDot {
@@ -45,12 +79,12 @@
 
 .statusOnline {
   background-color: #10b981;
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
 }
 
 .statusOffline {
   background-color: #ef4444;
-  box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.65);
 }
 
 .actions {
@@ -68,21 +102,21 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  background-color: #1e202b;
-  border: 1px solid #2e3142;
+  background: rgba(24, 28, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.16);
   color: #e2e8f0;
   padding: 7px 12px;
   border-radius: 10px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.16s ease;
 }
 
 .langTriggerBtn:hover,
 .langTriggerActive {
-  background-color: #252836;
-  border-color: #3b82f6;
+  background: rgba(34, 39, 58, 0.95);
+  border-color: #6366f1;
   color: #ffffff;
 }
 
@@ -90,12 +124,12 @@
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 170px;
-  background-color: #191b24;
-  border: 1px solid #2e3244;
+  width: 175px;
+  background-color: #131622;
+  border: 1px solid rgba(148, 163, 184, 0.18);
   border-radius: 12px;
   padding: 6px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72);
   z-index: 950;
   display: flex;
   flex-direction: column;
@@ -107,9 +141,9 @@
 .gearBtn {
   width: 38px;
   height: 38px;
-  border-radius: 50%;
-  background-color: #1e202b;
-  border: 1px solid #2e3142;
+  border-radius: 12px;
+  background: rgba(24, 28, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.15);
   color: #cbd5e1;
   display: flex;
   align-items: center;
@@ -120,8 +154,8 @@
 
 .gearBtn:hover,
 .gearBtnActive {
-  background-color: #252836;
-  border-color: #3b82f6;
+  background: rgba(99, 102, 241, 0.16);
+  border-color: rgba(99, 102, 241, 0.55);
   color: #ffffff;
 }
 
@@ -135,8 +169,8 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  background-color: #1e202b;
-  border: 1px solid #2e3142;
+  background: rgba(24, 28, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.15);
   padding: 5px 12px 5px 6px;
   border-radius: 999px;
   color: #f1f5f9;
@@ -146,21 +180,22 @@
 
 .profileTrigger:hover,
 .profileTriggerActive {
-  background-color: #252836;
-  border-color: #3b82f6;
+  background: rgba(34, 39, 58, 0.95);
+  border-color: rgba(99, 102, 241, 0.55);
 }
 
 .avatar {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  background: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
   color: #ffffff;
   font-size: 13px;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
 }
 
 .userName {
@@ -172,8 +207,9 @@
 .currencyPill {
   font-size: 11px;
   font-weight: 700;
-  color: #93c5fd;
-  background-color: rgba(59, 130, 246, 0.15);
+  color: #67e8f9;
+  background: rgba(6, 182, 212, 0.14);
+  border: 1px solid rgba(6, 182, 212, 0.24);
   padding: 2px 7px;
   border-radius: 999px;
 }
@@ -194,11 +230,11 @@
   top: calc(100% + 10px);
   right: 0;
   width: 285px;
-  background-color: #191b24;
-  border: 1px solid #2e3244;
+  background-color: #131622;
+  border: 1px solid rgba(148, 163, 184, 0.18);
   border-radius: 14px;
   padding: 10px;
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
   z-index: 950;
   display: flex;
   flex-direction: column;
@@ -216,6 +252,7 @@
     gap: 8px;
     box-sizing: border-box;
     width: 100%;
+    margin-bottom: 18px;
   }
 
   .brand {
@@ -224,10 +261,10 @@
     flex-shrink: 1;
   }
 
-  .logoMark {
-    width: 30px;
-    height: 30px;
-    flex-shrink: 0;
+  .logoImg {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
   }
 
   .title {

@@ -162,6 +162,11 @@ export const translations = {
     goals_initial_label: "Już odłożono (opcjonalnie)",
     goals_deadline_label: "Termin docelowy (opcjonalnie)",
     goals_color_label: "Kolor paska",
+    nav_overview: "Przegląd",
+    nav_goals: "Cele",
+    nav_analytics: "Analityka",
+    nav_operations: "Operacje",
+    savings_rate: "Stopa oszczędności",
   },
   en: {
     // Brand & Header
@@ -326,6 +331,11 @@ export const translations = {
     goals_initial_label: "Already Saved (optional)",
     goals_deadline_label: "Target Date (optional)",
     goals_color_label: "Accent Color",
+    nav_overview: "Overview",
+    nav_goals: "Goals",
+    nav_analytics: "Analytics",
+    nav_operations: "Activity",
+    savings_rate: "Savings rate",
   },
   es: {
     // Brand & Header
@@ -490,5 +500,10 @@ export const translations = {
     goals_initial_label: "Ya ahorrado (opcional)",
     goals_deadline_label: "Fecha objetivo (opcional)",
     goals_color_label: "Color de la barra",
+    nav_overview: "Resumen",
+    nav_goals: "Metas",
+    nav_analytics: "Analítica",
+    nav_operations: "Actividad",
+    savings_rate: "Tasa de ahorro",
   }
 };

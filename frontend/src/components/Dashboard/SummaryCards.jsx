@@ -12,6 +12,10 @@ export default function SummaryCards({ stats }) {
   const totalIncome = stats?.totalIncome ?? 0;
   const totalExpense = stats?.totalExpense ?? 0;
 
+  const savingsRate = totalIncome > 0
+    ? Math.max(0, Math.min(100, Math.round(((totalIncome - totalExpense) / totalIncome) * 100)))
+    : null;
+
   const pct = budget && budget > 0 ? Math.min(Math.round((totalExpense / budget) * 100), 100) : 0;
   const rawPct = budget && budget > 0 ? Math.round((totalExpense / budget) * 100) : 0;
 
@@ -21,10 +25,11 @@ export default function SummaryCards({ stats }) {
 
   return (
     <div className={styles.cardsGrid}>
-      {/* Balance Card */}
-      <div className={styles.card}>
+      {/* Hero Prism Balance Card */}
+      <div className={`${styles.card} ${styles.heroCard}`}>
+        <div className={styles.heroGlow} aria-hidden="true" />
         <div className={styles.header}>
-          <span className={styles.title}>{t('card_balance')}</span>
+          <span className={styles.heroTitle}>{t('card_balance')}</span>
           <span className={`${styles.iconBox} ${styles.iconBalance}`}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <rect x="2" y="5" width="20" height="14" rx="2" />
@@ -32,8 +37,21 @@ export default function SummaryCards({ stats }) {
             </svg>
           </span>
         </div>
-        <div className={`${styles.value} ${balance >= 0 ? styles.positive : styles.negative}`}>
+
+        <div className={`${styles.heroValue} ${balance >= 0 ? styles.positive : styles.negative}`}>
           {balance.toFixed(2)} <span className={styles.currencyLabel}>{currency}</span>
+        </div>
+
+        <div className={styles.heroFooter}>
+          <span className={styles.heroPill}>
+            <span className={styles.heroDot} />
+            {currency} · Live ECB
+          </span>
+          {savingsRate !== null && (
+            <span className={styles.savingsBadge}>
+              {t('savings_rate')}: {savingsRate}%
+            </span>
+          )}
         </div>
       </div>
 
