@@ -12,6 +12,7 @@ const DEFAULT_CATEGORIES = [
   { id: 'def-4', name: 'Entertainment', type: 'expense', color: '#9966FF', isDefault: true },
   { id: 'def-5', name: 'Health', type: 'expense', color: '#4BC0C0', isDefault: true },
   { id: 'def-6', name: 'Bills', type: 'expense', color: '#FF9F40', isDefault: true },
+  { id: 'def-15', name: 'Loans', type: 'expense', color: '#F43F5E', isDefault: true },
   { id: 'def-7', name: 'Shopping', type: 'expense', color: '#EC4899', isDefault: true },
   { id: 'def-14', name: 'Savings', type: 'expense', color: '#14B8A6', isDefault: true },
   { id: 'def-8', name: 'Other', type: 'expense', color: '#6B7280', isDefault: true },

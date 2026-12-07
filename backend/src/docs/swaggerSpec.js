@@ -319,6 +319,37 @@ const swaggerSpec = {
           404: { description: 'Nie można usunąć lub kategoria nie istnieje' }
         }
       }
+    },
+    '/api/recurring': {
+      get: {
+        tags: ['Stałe opłaty i kredyty (Recurring)'],
+        summary: 'Pobranie listy stałych opłat / rat kredytów oraz automatyczne rozliczenie należnych w bieżącym miesiącu',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: { description: 'Lista płatności cyklicznych oraz liczba automatycznie zaksięgowanych operacji' }
+        }
+      },
+      post: {
+        tags: ['Stałe opłaty i kredyty (Recurring)'],
+        summary: 'Dodanie nowej cyklicznej opłaty lub raty kredytu',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          201: { description: 'Stała opłata została zapisana' }
+        }
+      }
+    },
+    '/api/recurring/{id}': {
+      delete: {
+        tags: ['Stałe opłaty i kredyty (Recurring)'],
+        summary: 'Usunięcie stałej opłaty / kredytu',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'integer' }, description: 'ID opłaty' }
+        ],
+        responses: {
+          200: { description: 'Stała opłata została usunięta' }
+        }
+      }
     }
   }
 };

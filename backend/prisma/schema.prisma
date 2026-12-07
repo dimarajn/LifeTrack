@@ -19,9 +19,26 @@ model User {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
-  transactions  Transaction[]
-  categories    Category[]
-  goals         Goal[]
+  transactions       Transaction[]
+  categories         Category[]
+  goals              Goal[]
+  recurringPayments  RecurringPayment[]
+}
+
+model RecurringPayment {
+  id               Int      @id @default(autoincrement())
+  title            String
+  amount           Float
+  category         String   @default("Bills")
+  dayOfMonth       Int      @default(1) // 1..28
+  lastChargedMonth String?  // e.g. "2026-12"
+  isActive         Boolean  @default(true)
+
+  userId           Int
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 }
 
 model Goal {

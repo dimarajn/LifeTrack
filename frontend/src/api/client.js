@@ -76,4 +76,10 @@ export const api = {
   createGoal: (goal) => apiRequest('/goals', { method: 'POST', body: goal }),
   depositGoal: (id, amount) => apiRequest(`/goals/${id}/deposit`, { method: 'PATCH', body: { amount } }),
   deleteGoal: (id) => apiRequest(`/goals/${id}`, { method: 'DELETE' }),
+
+  // Recurring Fixed Payments & Loans
+  getRecurring: () => apiRequest('/recurring'),
+  createRecurring: (item) => apiRequest('/recurring', { method: 'POST', body: item }),
+  toggleRecurring: (id) => apiRequest(`/recurring/${id}/toggle`, { method: 'PATCH' }),
+  deleteRecurring: (id) => apiRequest(`/recurring/${id}`, { method: 'DELETE' }),
 };

@@ -285,7 +285,7 @@ router.put('/currency', authenticateToken, async (req, res) => {
       : null;
 
     // Single bulk SQL update instead of N individual row updates
-    const [, , updatedUser] = await prisma.$transaction([
+    const [, , , updatedUser] = await prisma.$transaction([
       prisma.$executeRaw`
         UPDATE "Transaction"
         SET amount = GREATEST(0.01, ROUND((amount * ${rate})::numeric, 2)::double precision)
@@ -295,6 +295,11 @@ router.put('/currency', authenticateToken, async (req, res) => {
         UPDATE "Goal"
         SET "targetAmount" = GREATEST(0.01, ROUND(("targetAmount" * ${rate})::numeric, 2)::double precision),
             "currentAmount" = ROUND(("currentAmount" * ${rate})::numeric, 2)::double precision
+        WHERE "userId" = ${req.user.id}
+      `,
+      prisma.$executeRaw`
+        UPDATE "RecurringPayment"
+        SET amount = GREATEST(0.01, ROUND((amount * ${rate})::numeric, 2)::double precision)
         WHERE "userId" = ${req.user.id}
       `,
       prisma.user.update({

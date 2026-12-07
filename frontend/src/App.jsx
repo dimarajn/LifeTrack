@@ -9,6 +9,7 @@ import AuthModal from './components/Auth/AuthModal';
 import PeriodFilter from './components/Dashboard/PeriodFilter';
 import SummaryCards from './components/Dashboard/SummaryCards';
 import GoalsSection from './components/Dashboard/GoalsSection';
+import RecurringSection from './components/Dashboard/RecurringSection';
 import TransactionForm from './components/Dashboard/TransactionForm';
 import ExpensesChart from './components/Dashboard/ExpensesChart';
 import TransactionList from './components/Dashboard/TransactionList';
@@ -70,6 +71,8 @@ function MainApp() {
   const [stats, setStats] = useState(null);
   const [categories, setCategories] = useState({ income: [], expense: [] });
   const [goals, setGoals] = useState([]);
+  const [recurringPayments, setRecurringPayments] = useState([]);
+  const [recurringMonth, setRecurringMonth] = useState('');
 
   const [selectedPeriod, setSelectedPeriod] = useState('this_month');
   const [activeRange, setActiveRange] = useState(() => calculateDateRange('this_month'));
@@ -106,6 +109,10 @@ function MainApp() {
       if (range.to) queryParams.append('to', range.to);
       const queryString = queryParams.toString();
 
+      const recurringRes = await api.getRecurring();
+      setRecurringPayments(recurringRes?.payments || []);
+      setRecurringMonth(recurringRes?.currentMonth || '');
+
       const [txList, statsData, catsData, goalsData] = await Promise.all([
         api.getTransactions(queryString),
         api.getStats(queryString),
@@ -139,6 +146,10 @@ function MainApp() {
         targetAmount: Math.max(0.01, round2(g.targetAmount)),
         currentAmount: round2(g.currentAmount)
       }))
+    );
+
+    setRecurringPayments(prev =>
+      prev.map(p => ({ ...p, amount: Math.max(0.01, round2(p.amount)) }))
     );
 
     setStats(prev => {
@@ -265,6 +276,21 @@ function MainApp() {
     await loadDashboardData(activeRange);
   };
 
+  const handleAddRecurring = async (item) => {
+    await api.createRecurring(item);
+    await loadDashboardData(activeRange);
+  };
+
+  const handleToggleRecurring = async (id) => {
+    await api.toggleRecurring(id);
+    await loadDashboardData(activeRange);
+  };
+
+  const handleDeleteRecurring = async (id) => {
+    await api.deleteRecurring(id);
+    await loadDashboardData(activeRange);
+  };
+
   if (authLoading) {
     return <div className={styles.loadingSpinner}>{t('loading_app')}</div>;
   }
@@ -320,6 +346,15 @@ function MainApp() {
             onAddGoal={handleAddGoal}
             onDepositGoal={handleDepositGoal}
             onDeleteGoal={handleDeleteGoal}
+          />
+
+          <RecurringSection
+            payments={recurringPayments}
+            currentMonth={recurringMonth}
+            categories={categories}
+            onAddRecurring={handleAddRecurring}
+            onToggleRecurring={handleToggleRecurring}
+            onDeleteRecurring={handleDeleteRecurring}
           />
         </div>
 
