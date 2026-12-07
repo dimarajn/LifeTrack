@@ -1,9 +1,8 @@
 .sidebar {
   width: 242px;
   flex-shrink: 0;
-  position: sticky;
-  top: 24px;
-  height: calc(100vh - 48px);
+  align-self: stretch;
+  height: auto;
   background: rgba(15, 18, 28, 0.84);
   border: 1px solid rgba(148, 163, 184, 0.12);
   border-top-color: rgba(148, 163, 184, 0.22);

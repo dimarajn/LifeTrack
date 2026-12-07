@@ -13,7 +13,7 @@
   margin: 0 auto;
   padding: 24px 24px 40px 24px;
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 24px;
 }
 
