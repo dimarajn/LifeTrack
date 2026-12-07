@@ -112,15 +112,19 @@
 }
 
 .submitBtn {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
   background: linear-gradient(135deg, #6366f1 0%, #3b82f6 50%, #06b6d4 100%);
   color: #ffffff;
   border: none;
   border-radius: 11px;
-  padding: 13px;
-  font-size: 15px;
+  padding: 13px 16px;
+  font-size: 14.5px;
   font-weight: 700;
   cursor: pointer;
   margin-top: 8px;
+  text-align: center;
   box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
   transition: transform 0.15s ease, filter 0.15s ease;
 }
@@ -131,17 +135,27 @@
 }
 
 .demoBtn {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
   background: rgba(99, 102, 241, 0.1);
   color: #7dd3fc;
   border: 1px dashed rgba(99, 102, 241, 0.48);
   border-radius: 11px;
-  padding: 11px;
-  font-size: 13px;
+  padding: 13px 16px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
   margin-top: 12px;
   text-align: center;
   transition: all 0.2s ease;
+}
+
+@media (max-width: 500px) {
+  .authContainer {
+    margin: 16px auto;
+    padding: 26px 20px;
+  }
 }
 
 .demoBtn:hover {
