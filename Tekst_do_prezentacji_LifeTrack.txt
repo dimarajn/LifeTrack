@@ -1,68 +1,41 @@
 ====================================================================
-TEKST DO PREZENTACJI — PROJEKT INŻYNIERSKI "LIFETRACK"
+KRÓTKI TEKST DO PREZENTACJI — LIFETRACK (6 SLAJDÓW, ~2–2,5 MINUTY)
 Autor: Dzmitry Kapatskevich (100914)
-Czas wystąpienia: ok. 4–5 minut + 2 minuty pokazu na żywo
 ====================================================================
 
 SLAJD 1 — STRONA TYTUŁOWA
-Dzień dobry. Nazywam się Dzmitry Kapatskevich. Chciałbym przedstawić mój projekt inżynierski pod tytułem „Projekt i implementacja aplikacji internetowej LifeTrack do zarządzania finansami osobistymi”, zrealizowany pod opieką doktora inżyniera Sebastiana Styły.
+Dzień dobry. Nazywam się Dzmitry Kapatskevich. Chciałbym krótko przedstawić mój projekt inżynierski „Projekt i implementacja aplikacji internetowej LifeTrack do zarządzania finansami osobistymi”, wykonany pod opieką doktora inżyniera Sebastiana Styły.
 
 SLAJD 2 — CEL I ZAKRES PROJEKTU
-Głównym celem projektu było stworzenie wygodnej i kompletnej aplikacji webowej, która pomaga na co dzień kontrolować budżet domowy, limity wydatków, cele oszczędnościowe oraz stałe opłaty.
-Zakres projektu obejmował pięć głównych zadań:
-1. Zaprojektowanie relacyjnej bazy danych PostgreSQL w chmurze.
-2. Napisanie bezpiecznego backendu REST API z logowaniem JWT i wymogami RODO.
-3. Stworzenie responsywnego interfejsu w React z trzema językami i czterema walutami.
-4. Dodanie wykresów analitycznych oraz eksportu danych do pliku CSV.
-5. Wdrożenie całości w chmurze, dzięki czemu aplikacja działa 24/7 na komputerze i telefonie.
+Celem projektu było stworzenie prostej i wygodnej aplikacji webowej do kontroli codziennego budżetu.
+W ramach prac zaprojektowałem bazę PostgreSQL w chmurze, napisałem serwer REST API z bezpiecznym logowaniem i RODO, zrobiłem responsywny interfejs w React z trzema językami i czterema walutami, dodałem wykresy i eksport CSV oraz wdrożyłem całość w chmurze Vercel, więc aplikacja działa 24/7.
 
 SLAJD 3 — ARCHITEKTURA I TECHNOLOGIE
-System został zbudowany w klasycznej architekturze trójwarstwowej.
-- Frontend powstał w React z użyciem narzędzia Vite i biblioteki Chart.js do wykresów.
-- Backend działa w Node.js i Express, odpowiada za logikę, tokeny JWT oraz pobieranie aktualnych kursów walut z Europejskiego Banku Centralnego.
-- Warstwa danych to relacyjna baza PostgreSQL w usłudze Neon.tech zarządzana przez Prisma ORM.
-Baza składa się z pięciu powiązanych tabel: User, Transaction, Category, Goal oraz RecurringPayment. Wszystkie relacje mają kaskadowe usuwanie, co gwarantuje porządek w bazie i pełną zgodność z RODO.
+System działa w architekturze trójwarstwowej.
+- Frontend to React z Vite i Chart.js.
+- Backend to Node.js z Express, JWT, dokumentacją Swagger oraz kursami walut z Europejskiego Banku Centralnego.
+- Baza danych to PostgreSQL na Neon.tech obsługiwany przez Prisma ORM.
+W bazie jest 5 powiązanych tabel z kaskadowym usuwaniem — więc gdy użytkownik usunie konto zgodnie z RODO, znikają wszystkie jego dane.
 
-SLAJD 4 — BEZPIECZEŃSTWO I RODO
-Dużą uwagę poświęcono bezpieczeństwu danych użytkowników.
-Hasła nigdy nie są zapisywane w bazie otwartym tekstem — są szyfrowane algorytmem bcrypt. Każde zapytanie do API jest chronione tokenem JWT.
-Aplikacja spełnia wymogi RODO: przy rejestracji wymagana jest zgoda i dostępna jest klauzula informacyjna z artykułu 13, a w ustawieniach można jednym kliknięciem trwale usunąć konto ze wszystkimi danymi zgodnie z artykułem 17.
-Dodatkowo dostępny jest tryb demo, który pozwala od razu przetestować aplikację bez rejestracji.
+SLAJD 4 — GŁÓWNY PANEL I FUNKCJONALNOŚĆ
+Tak wygląda główny ekran po zalogowaniu. Na górze są karty z saldem, przychodami, wydatkami i paskiem miesięcznego limitu.
+Poniżej mamy cele oszczędnościowe oraz moduł stałych opłat i kredytów, który raz w miesiącu automatycznie księguje raty albo abonamenty.
+Na dole jest wykres wydatków i lista transakcji z wyszukiwarką oraz pełną edycją. Aplikacja spełnia też RODO — ma obowiązkową zgodę przy rejestracji i usuwanie konta.
 
-SLAJD 5 — PANEL GŁÓWNY (DASHBOARD)
-Po zalogowaniu użytkownik trafia do głównego panelu analitycznego.
-Na górze widać trzy karty podsumowujące: aktualne saldo ze stopą oszczędności, przychody łączne oraz wydatki łączne z paskiem postępu miesięcznego limitu.
-Poniżej mamy cele oszczędnościowe, stałe opłaty i kredyty, interaktywny wykres oraz listę ostatnich operacji z wyszukiwarką i filtrowaniem. Każdą operację można dodać, edytować albo usunąć.
+SLAJD 5 — WIELOWALUTOWOŚĆ, WERSJA MOBILNA I API
+W menu ustawień można przełączyć język (polski, angielski, hiszpański) oraz walutę pomiędzy PLN, EUR, USD i GBP — wszystkie kwoty przeliczają się od razu według aktualnych kursów EBC.
+Jest też eksport do pliku CSV oraz dokumentacja Swagger pod /api/docs. Po prawej widać wersję mobilną — wszystko dobrze działa także na telefonie.
 
-SLAJD 6 — CELE OSZCZĘDNOŚCIOWE ORAZ STAŁE OPŁATY I KREDYTY
-Oprócz zwykłych transakcji aplikacja ma dwa bardzo praktyczne moduły.
-Pierwszy to cele oszczędnościowe, czyli skarbonki — użytkownik ustawia nazwę, kwotę docelową i termin, a każda wpłata od razu aktualizuje saldo i pasek postępu.
-Drugi to moduł stałych opłat i kredytów. Można tam wpisać ratę kredytu, czynsz albo internet i wybrać dzień miesiąca. System automatycznie zaksięguje ten wydatek raz w miesiącu i pilnuje, żeby nie naliczyć go dwa razy.
-
-SLAJD 7 — WIELOWALUTOWOŚĆ EBC, 3 JĘZYKI I WERSJA MOBILNA
-Wszystkie ustawienia znajdują się pod ikoną koła zębatego w górnym pasku.
-Aplikacja obsługuje trzy języki: polski, angielski i hiszpański, oraz cztery waluty: PLN, EUR, USD i GBP. Po zmianie waluty wszystkie kwoty przeliczają się natychmiast według aktualnych kursów Europejskiego Banku Centralnego.
-Jest też eksport raportu do pliku CSV. Po prawej stronie widać wersję mobilną z dolnym paskiem nawigacji — aplikacja dobrze wygląda i działa także na smartfonie.
-
-SLAJD 8 — DOKUMENTACJA API (SWAGGER) I TESTY
-Cały interfejs REST API został udokumentowany w standardzie OpenAPI 3.0 za pomocą narzędzia Swagger, dostępnego online pod adresem /api/docs.
-Przed prezentacją przeprowadzono 22 testy automatyczne E2E, które sprawdziły logowanie, obliczanie salda, waluty, cele, stałe opłaty, usuwanie konta RODO i układ mobilny. Wszystkie 22 testy przeszły bez błędów.
-
-SLAJD 9 — KOSZTORYS PROJEKTU
-Koszt stworzenia i utrzymania projektu wyniósł 0 złotych, ponieważ wykorzystano wyłącznie darmowe narzędzia Open Source oraz darmowe plany chmurowe: Neon Free Tier, Vercel Hobby i darmowe kursy EBC.
-W tabeli porównano to z płatnymi odpowiednikami rynkowymi — w wersji komercyjnej utrzymanie takiego zestawu kosztowałoby około 6 010 złotych rocznie.
-
-SLAJD 10 — PODSUMOWANIE I KIERUNKI ROZWOJU
-Podsumowując: wszystkie założone cele projektu zostały w pełni zrealizowane — powstała działająca 24/7 aplikacja w chmurze.
-Architektura jest modułowa, więc w przyszłości platformę LifeTrack można łatwo rozbudować na przykład o dziennik nawyków, kalkulator kalorii, automatyczne pobieranie transakcji z banku (Open Banking) czy skanowanie paragonów telefonem.
-Dziękuję bardzo za uwagę — a teraz pokażę krótko działanie aplikacji na żywo.
+SLAJD 6 — KOSZTORYS I PODSUMOWANIE
+Cały projekt kosztował 0 złotych, bo użyłem wyłącznie darmowych narzędzi Open Source i planów chmurowych — komercyjne odpowiedniki kosztowałyby około 6 tysięcy złotych rocznie.
+Wszystkie cele projektu zostały zrealizowane, a dzięki modułowej budowie aplikację można łatwo rozbudować w przyszłości, np. o dziennik nawyków, kalkulator kalorii czy skanowanie paragonów.
+Dziękuję za uwagę — a teraz pokażę krótko aplikację na żywo.
 
 ====================================================================
-KRÓTKI SCENARIUSZ POKAZU NA ŻYWO (2 minuty na lifetrack-snowy.vercel.app)
+SZYBKI POKAZ NA ŻYWO (1,5–2 minuty na lifetrack-snowy.vercel.app)
 ====================================================================
-1. Otwórz https://lifetrack-snowy.vercel.app (najlepiej 2 minuty przed wyjściem, żeby baza się obudziła).
-2. Pokaż ekran logowania/rejestracji: przełącz język w prawym górnym rogu (PL -> EN -> PL), pokaż checkbox RODO, kliknij tryb Demo (albo zaloguj się na swoje konto).
-3. Na głównym panelu pokaż karty (Saldo, Przychody, Wydatki + limit) i kliknij "+ Nowa operacja", dodaj szybki wydatek np. 50 PLN na Jedzenie — pokaż, że saldo, limit i wykres od razu się zmieniły.
-4. Kliknij "+ Wpłać" w celu oszczędnościowym i pokaż sekcję "Stałe opłaty i kredyty".
-5. Kliknij koło zębate (Ustawienia): przełącz walutę PLN -> EUR -> PLN (pokaż natychmiastowe przeliczenie wg kursu EBC).
-6. Na koniec kliknij w menu "Dokumentacja API (Swagger)" — pokaż otwarty Swagger pod /api/docs. Gotowe!
+1. Zaloguj się (lub kliknij Demo), pokaż zmianę języka i zgodę RODO.
+2. Dodaj 1 szybki wydatek ("+ Nowa operacja") -> widać zmianę salda, limitu i wykresu.
+3. Pokaż cele oszczędnościowe i stałe opłaty / kredyty.
+4. Kliknij koło zębate -> zmień walutę PLN -> EUR -> PLN.
+5. Otwórz z menu Swagger API (/api/docs). Koniec!
